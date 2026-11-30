@@ -108,12 +108,7 @@ class GpsSpeedController extends ChangeNotifier {
 
       await _subscription?.cancel();
       _subscription = Geolocator.getPositionStream(
-        locationSettings: AndroidSettings(
-          accuracy: LocationAccuracy.bestForNavigation,
-          distanceFilter: 0,
-          intervalDuration: const Duration(milliseconds: 400),
-          forceLocationManager: true,
-        ),
+        locationSettings: _locationSettings(),
       ).listen(_onPosition, onError: _onError);
     } catch (error) {
       errorMessage = error.toString();
@@ -212,6 +207,27 @@ class GpsSpeedController extends ChangeNotifier {
 
   Future<void> openAppSettings() => Geolocator.openAppSettings();
   Future<void> openLocationSettings() => Geolocator.openLocationSettings();
+
+  LocationSettings _locationSettings() {
+    if (kIsWeb) {
+      return const LocationSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: 0,
+      );
+    }
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return AndroidSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: 0,
+        intervalDuration: const Duration(milliseconds: 400),
+        forceLocationManager: true,
+      );
+    }
+    return const LocationSettings(
+      accuracy: LocationAccuracy.bestForNavigation,
+      distanceFilter: 0,
+    );
+  }
 
   @override
   void dispose() {

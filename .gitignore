@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Flutter SDK cloned by Vercel during deploy
+/flutter/
+
 # Symbolication related
 app.*.symbols
 
